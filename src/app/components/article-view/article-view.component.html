@@ -1,0 +1,77 @@
+@if (article(); as art) {
+  <div class="page">
+    <div class="top-bar">
+      <div>
+        <a routerLink="/" class="back-link">&larr; К списку</a>
+        <h1>{{ art.title }}</h1>
+      </div>
+      <a [routerLink]="['/', art.id, 'edit']" class="btn">Редактировать</a>
+    </div>
+
+    <p class="selection-hint">Выделите фрагмент текста, чтобы оставить аннотацию</p>
+
+    <div #textContainer class="text-block" (mouseup)="handleTextSelection()">
+      @for (segment of segments(); track $index) {
+        <span
+          [style]="getSegmentStyles(segment)"
+          (mouseenter)="showTooltip($event, segment)"
+          (mousemove)="moveTooltip($event)"
+          (mouseleave)="hideTooltip()"
+        >{{ segment.text }}</span>
+      }
+    </div>
+
+    @if (currentSelection) {
+      <div class="annotation-form">
+        <h3>Новая аннотация</h3>
+        <p class="selected-excerpt">&laquo;{{ currentSelection.selectedText | slice:0:120 }}{{ currentSelection.selectedText.length > 120 ? '…' : '' }}&raquo;</p>
+
+        <div class="color-picker">
+          <span>Цвет:</span>
+          @for (color of colors; track color) {
+            <button
+              class="color-swatch"
+              [class.active]="selectedColor === color"
+              [style.background]="color"
+              (click)="selectedColor = color"
+            ></button>
+          }
+        </div>
+
+        <textarea [(ngModel)]="annotationNote" placeholder="Примечание…" rows="3"></textarea>
+
+        <div class="form-actions">
+          <button class="btn btn-primary" [disabled]="!annotationNote.trim()" (click)="addAnnotation()">Добавить</button>
+          <button class="btn" (click)="resetAnnotationForm()">Отмена</button>
+        </div>
+      </div>
+    }
+
+    @if (annotations().length) {
+      <section class="annotations-section">
+        <h3>Аннотации ({{ annotations().length }})</h3>
+        @for (ann of annotations(); track ann.id) {
+          <div class="annotation-item">
+            <span class="annotation-color-bar" [style.background]="ann.color"></span>
+            <div class="annotation-body">
+              <p class="annotation-excerpt">&laquo;{{ art.content.slice(ann.startOffset, ann.endOffset) | slice:0:80 }}&raquo;</p>
+              <p class="annotation-note">{{ ann.note }}</p>
+            </div>
+            <button class="btn btn-sm btn-danger" (click)="deleteAnnotation(ann.id)">&times;</button>
+          </div>
+        }
+      </section>
+    }
+  </div>
+
+  @if (tooltipAnnotations().length) {
+    <div class="tooltip" [style.left.px]="tooltipX" [style.top.px]="tooltipY">
+      @for (item of tooltipAnnotations(); track item.id) {
+        <div class="tooltip-entry">
+          <span class="tooltip-dot" [style.background]="item.color"></span>
+          <span>{{ item.note }}</span>
+        </div>
+      }
+    </div>
+  }
+}

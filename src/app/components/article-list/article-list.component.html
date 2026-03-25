@@ -1,0 +1,30 @@
+<div class="page">
+  <header class="page-header">
+    <h1>Статьи</h1>
+    <a routerLink="/new" class="btn btn-primary">+ Новая статья</a>
+  </header>
+
+  @if ((articles$ | async); as articles) {
+    @if (articles.length === 0) {
+      <p class="empty-state">Статей пока нет. Создайте первую!</p>
+    } @else {
+      <ul class="article-list">
+        @for (article of articles; track article.id) {
+          <li>
+            <a [routerLink]="['/', article.id]" class="article-card">
+              <div class="article-card-content">
+                <h3>{{ article.title }}</h3>
+                <p class="article-preview">{{ article.content | slice:0:150 }}{{ article.content.length > 150 ? '…' : '' }}</p>
+                <time class="article-date">{{ article.updatedAt | date:'dd.MM.yyyy HH:mm' }}</time>
+              </div>
+              <div class="article-card-actions">
+                <a [routerLink]="['/', article.id, 'edit']" class="btn btn-sm" (click)="$event.stopPropagation()">Редактировать</a>
+                <button class="btn btn-sm btn-danger" (click)="deleteArticle($event, article.id)">Удалить</button>
+              </div>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>

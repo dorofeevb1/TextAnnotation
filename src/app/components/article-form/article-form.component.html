@@ -1,0 +1,22 @@
+<div class="page">
+  <h1>{{ isEditMode ? 'Редактирование статьи' : 'Новая статья' }}</h1>
+
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <div class="field">
+      <label for="articleTitle">Заголовок</label>
+      <input id="articleTitle" type="text" formControlName="title" placeholder="Введите заголовок…" />
+    </div>
+
+    <div class="field">
+      <label for="articleContent">Текст статьи</label>
+      <textarea id="articleContent" formControlName="content" rows="16" placeholder="Введите текст…"></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" [disabled]="form.invalid">
+        {{ isEditMode ? 'Сохранить' : 'Создать' }}
+      </button>
+      <button type="button" class="btn" (click)="goBack()">Отмена</button>
+    </div>
+  </form>
+</div>
